@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FrontierOR 在线操作台</title>
+<style>
+:root{--bg:#0f1216;--card:#171c22;--line:#2a323c;--ink:#e6edf3;--dim:#8b98a5;
+--ok:#2ea043;--warn:#d29922;--bad:#f85149;--acc:#3b82f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font:14px/1.6 "Segoe UI",system-ui,"Microsoft YaHei",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:22px}
+h1{font-size:21px;margin:0 0 4px}.sub{color:var(--dim);margin-bottom:16px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto}
+.card h2{font-size:12.5px;color:var(--dim);margin:0 0 8px;font-weight:600;letter-spacing:.5px}
+.big{font-size:22px;font-weight:700}.kv{display:flex;justify-content:space-between;gap:8px;margin:3px 0}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.dim{color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;white-space:nowrap}
+h3{font-size:15px;margin:20px 0 8px}
+input[type=number],input[type=text]{background:#0b0e12;border:1px solid var(--line);
+color:var(--ink);padding:8px 10px;border-radius:8px;font-size:13px;width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.row>*{flex:1;min-width:140px}
+.btn{background:var(--acc);border:0;color:#fff;padding:8px 16px;border-radius:8px;
+cursor:pointer;font-size:13px}.btn:hover{filter:brightness(1.1)}
+.check{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.check input{margin-top:4px}
+#hits{max-height:320px;overflow:auto;margin-top:8px}
+.hit{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px}
+.hit b{color:var(--acc)}mark{background:#5a4a00;color:#ffe08a;padding:0 2px}
+.bar{height:8px;background:#0b0e12;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bar>div{height:100%;background:var(--ok);width:0%}
+a{color:var(--acc)}code{background:#0b0e12;border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:12px}
+.foot{color:var(--dim);font-size:12px;margin-top:22px}
+a.card{display:block;text-decoration:none;color:inherit;transition:border-color .15s}
+a.card:hover{border-color:var(--acc)}
+.topnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.topnav a{background:var(--card);border:1px solid var(--line);border-radius:999px;
+padding:5px 12px;font-size:12.5px;text-decoration:none;color:var(--ink)}
+.topnav a:hover{border-color:var(--acc);color:var(--acc)}
+.entry-title{font-size:16px;font-weight:700;margin:2px 0 4px}
+</style></head>
+<body><div class="wrap">
+<h1>FrontierOR 在线操作台</h1>
+<div class="sub">静态展示版（单文件 HTML）· 状态面板 · 档位计算器 · 知识检索 · 提交预检 · 覆盖测试阶段（test）六题</div>
+<div class="grid">
+  <div class="card"><h2>历史最好总分</h2>
+    <div class="big ok" id="best">1.0274686</div>
+    <div class="kv"><span>显示口径（4 位）</span><b>1.0275</b></div>
+    <div class="kv"><span>最好签档位</span><b>l2=3013 · l5=13065</b></div>
+  </div>
+  <div class="card"><h2>目标 1.0282</h2>
+    <div class="kv"><span>所需缺口</span><b class="warn">+0.000731</b></div>
+    <div class="kv"><span>等价于任一单项</span><b>约 -0.9%</b></div>
+    <div class="kv"><span>现状</span><b class="bad">六题全部饱和</b></div>
+  </div>
+  <div class="card"><h2>比赛信息</h2>
+    <div class="kv"><span>团队 / 赛道</span><b>Keji's team · Main</b></div>
+    <div class="kv"><span>截止</span><b>2026-12-28</b></div>
+    <div class="kv"><span>配额</span><b>5 次 / 滚动 24h</b></div>
+  </div>
+</div>
+
+<h3>六题档案（测试阶段）</h3>
+<div class="card"><table id="probs"></table></div>
+
+<h3>档位计算器（模拟提交结果）</h3>
+<div class="card">
+  <div class="row">
+    <div><label class="dim">l2 目标值（如 3013）</label><input id="calc_l2" type="number" step="1" value="3013"></div>
+    <div><label class="dim">l5 目标值（如 13065）</label><input id="calc_l5" type="number" step="1" value="13065"></div>
+    <div style="display:flex;align-items:flex-end"><button class="btn" onclick="calcScore()">计算总分</button></div>
+  </div>
+  <div class="kv"><span>总分 = (5.0320968329 + (3652/l2 + 13762/l5)/2) / 6</span><b id="calc_out" class="big">—</b></div>
+  <div class="kv"><span>显示口径（4 位小数）</span><b id="calc_disp" class="big">—</b></div>
+  <div class="kv"><span>与 1.0282 的距离</span><b id="calc_gap">—</b></div>
+  <div class="kv dim"><span>档位谱（历史观测）</span><span>l2: 3013(~1/3)…3041；l5: 13057/13061/13062/13067/13069/…/13366（≤13062 约 12%）</span></div>
+</div>
+
+<h3>知识检索（内嵌作战手册摘要）</h3>
+<div class="card">
+  <div class="row"><input id="q" type="text" placeholder="输入关键词（如：cordeau 最优 / 档位 / 已证伪 / 容量语义）" oninput="search()"></div>
+  <div id="hits" class="dim">输入关键词开始检索……</div>
+</div>
+
+<h3>提交预检（纯前端清单）</h3>
+<div class="card">
+  <div class="check"><input type="checkbox" id="c1" onchange="preflight()"><label for="c1">本地 60 秒限额验证通过（solve.py → 官方 checker FEASIBLE，墙钟 ≤ 58s）</label></div>
+  <div class="check"><input type="checkbox" id="c2" onchange="preflight()"><label for="c2">本次提交的代码由自有 agent 管线生成（无手改算法逻辑）</label></div>
+  <div class="check"><input type="checkbox" id="c3" onchange="preflight()"><label for="c3">了解配额（5 次/滚动 24h）与"同内容重投命中缓存"规则（微变强制重评）</label></div>
+  <div class="check"><input type="checkbox" id="c4" onchange="preflight()"><label for="c4">已确认目标档位（快档时段观察）与本次预期收益</label></div>
+  <div class="bar"><div id="pf_bar"></div></div>
+  <div class="kv"><span>预检状态</span><b id="pf_state" class="warn">未开始</b></div>
+  <div class="dim">实际提交请使用比赛项目的官方 toolkit（<code>frontieror submit --wait</code>）或其本地操作台。</div>
+</div>
+
+<div class="foot">
+  本页为静态展示（单文件 HTML），不含任何密钥、令牌、本地配置或私有仓库链接。
+</div>
+</div>
+<script>
+const PROBS = [
+ ["nagy2015","VRPDDP 可分割送取","1.1312 (l2 3013 / l5 13065)","饱和（盆地极限 3013/3009；1.6 万种子、LKH-3、CP-SAT、对偶 LNS 全否证）"],
+ ["cordeau2006","DARP 拨召","1.0459 (l1) / 1.0147 (l2)","large_2 证毕最优 324.78（LAEB 40s OPTIMAL，三栈同解）；l1 界 474.76 但 60s 不可兑现"],
+ ["barnhart2000","ODIMCF 不可拆分多商品流","1.0000 (4951=ref)","饱和（LP 4771；HiGHS 5 种子/300s/并行全 4951 恒定）"],
+ ["fischetti1998","OP 有奖定向（最大化）","1.0000 (9528/20169=ref)","饱和（跨种子/时间/求解器栈吸引子；pyvrp-PCP 6505 更差）"],
+ ["hoffman1993","SPP 机组排班","1.0000","饱和（ref≈最优）"],
+ ["bodur2017","SCFLP 随机设施选址","1.0018","Gurobi gap 极限（总剩余 ~1e-4）"]
+];
+document.getElementById('probs').innerHTML =
+ '<tr><th>slug</th><th>类型</th><th>当前分</th><th>状态</th></tr>' +
+ PROBS.map(p=>`<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td></tr>`).join('');
+
+const KNOW = [
+ ["评分结构：总分 = 六个问题得分的算术平均（各权重 1/6）；单实例分 = ref/obj（min）或 obj/ref（max，仅 fischetti）。cordeau 两个私测各占总分 1/12；nagy l2/l5 各 1/12。","评分结构 总分 权重"],
+ ["换算：任一单项分数 +Δ → 总分 +Δ×该实例权重。cordeau l2 的 obj 每降 1% ≈ 总分 +0.00085。1.0282 需任一单项约 -0.9%（如 cordeau l2 321.95 或 nagy l2 2991）。","换算 1.0282 缺口"],
+ ["平台执行：每实例硬性 60 秒超时（超时=0 分）；2 CPU 核 / 4GB；镜像自带 numpy/scipy/ortools/highspy/pyvrp。","平台 60秒 超时 硬限"],
+ ["nagy l2 盆地极限：单次 44s 1.6 万种子 floor=3013；70s=3010；300s 饱和 3009。CP-SAT 证 26/26 路线最优；pair-move delta=0。","nagy l2 盆地 3013 下限 种子"],
+ ["nagy l5：13057（快机）/13061-13067 / 13075-13103（慢机）；路线组 CP-SAT 精确重排 60 轮零改进；53 条单客户路线需求 156-194 两两不可配对。","nagy l5 档位 13057"],
+ ["cordeau large_2：LAEB 精确 MILP（EJOR 2025）40.3 秒 OPTIMAL=324.7819560826533，与 strong.py、pyvrp 三栈路线集完全相同 → 真实最优。","cordeau large_2 324.78 最优 LAEB 三栈"],
+ ["cordeau large_1：475.31（分 1.0459）；LAEB 对偶界 474.76（存在 ≥0.12% 空间）但 150 秒未兑现，60 秒窗口不可及。","cordeau large_1 475 界 474.76"],
+ ["barnhart2000：目标=Σ被拒(artificial_arc_cost×demand)；0/1 多商品流 MILP 76050 变量，LP 松弛 4771，HiGHS warm start/多种子/300s/并行全部 4951 恒定；LNS/子MILP/LP-rounding 零改进。","barnhart 4951 多商品流 LP 4771"],
+ ["fischetti1998：OP 500 城市；45s/58s/360s、换种子、紧 MILP gap、邻居图、MILP 预算全停在 9528（=ref）；pyvrp 奖品收集 55s 仅 6505。","fischetti 9528 OP 吸引子"],
+ ["机器快慢档（含解释）：l2 谱 3013（~1/3 概率）…3041；l5 谱 13057/13061/13062/13067/…/13366（跨度 2.4%）。成因：平台调度到不同宿主物理机，CPU 档位差 5-15% 迭代数；本地 E 核 3025 vs P 核 3022 复现；同时段多发同档（时段相关窗口）。","机器档 快慢档 档位 解释 概率"],
+ ["最优组合算术：l2=3013 + l5=13057 → 总分约 1.02754（显示 1.0275）；叠加 large_1 微改与 bodur 最多 ~1.0276 显示；1.0282 仍差 0.0006+。","最优组合 1.0276 算术 13057"],
+ ["已证伪（勿重试）：nagy 的 LKH-3 冷/热启动、CP-SAT 全局/局部、路线枚举 SPP、列生成；cordeau 的 CP-SAT 2-路线/4-车 hint、15 种子、对偶价格驱动 LNS；barnhart 的任何 MIP 配置；fischetti 的种子/时间/gap；学习型/GPU（镜像无 torch/GPU）。","已证伪 否定 勿重试 死路"],
+ ["合规与操作：代码必须由自有 agent 管线生成；不得硬编码实例数据/答案；不得把预计算解作热启动；控制台 UTF-8（GBK 下打印 ✓ 崩溃）；同内容重投命中缓存，微变强制重评。","合规 提交 UTF-8 缓存 微变 agent 生成"],
+ ["预算地雷：平台对私有实例 60s 硬杀；low.py 的 horizon=limit-2.0（58s 硬停 55s）已验证 3013 不变；历史 solve.py 的 budget 包装（limit×0.9）丢失后曾触发超时。","60秒 超时 horizon low.py 预算"]
+];
+function search(){
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  const box=document.getElementById('hits');
+  if(!q){box.innerHTML='<span class="dim">输入关键词开始检索……</span>';return;}
+  const toks=q.split(/\s+/).filter(Boolean);
+  const hits=KNOW.filter(([t,k])=>{const s=(t+' '+k).toLowerCase();return toks.every(x=>s.includes(x));});
+  box.innerHTML = hits.length? hits.map(([t,k])=>`<div class="hit">${hl(t,toks)}<div class="dim">tags: ${k}</div></div>`).join('')
+    : '<span class="dim">无命中。试试：cordeau / 档位 / 已证伪 / 容量 / 1.0282</span>';
+}
+function hl(text,toks){
+  let out=text;
+  for(const t of toks){ out=out.replace(new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>'); }
+  return out;
+}
+function calcScore(){
+  const l2=parseFloat(document.getElementById('calc_l2').value);
+  const l5=parseFloat(document.getElementById('calc_l5').value);
+  if(!(l2>0&&l5>0)) return;
+  const total=(5.0320968329 + (3652/l2 + 13762/l5)/2)/6;
+  document.getElementById('calc_out').textContent=total.toFixed(7);
+  const disp=Math.round(total*10000)/10000;
+  document.getElementById('calc_disp').textContent=disp.toFixed(4);
+  const gap=1.0282-total;
+  const g=document.getElementById('calc_gap');
+  g.textContent = gap>0 ? ('还差 '+gap.toFixed(6)) : ('已超 1.0282！');
+  g.className = gap>0 ? 'bad' : 'ok';
+}
+function preflight(){
+  const ids=['c1','c2','c3','c4'];
+  const done=ids.filter(i=>document.getElementById(i).checked).length;
+  document.getElementById('pf_bar').style.width=(done/4*100)+'%';
+  const st=document.getElementById('pf_state');
+  st.textContent = done===4 ? '预检通过 ✓ 可以提交' : done+'/4 项待确认';
+  st.className = done===4 ? 'ok' : 'warn';
+}
+calcScore();
+</script>
+</body></html>
