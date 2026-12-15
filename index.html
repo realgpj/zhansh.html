@@ -53,12 +53,12 @@ padding:5px 12px;font-size:12.5px;text-decoration:none;color:var(--ink)}
 
 <div class="grid">
   <div class="card"><h2>历史最好总分</h2>
-    <div class="big ok" id="best">1.0274686</div>
+    <div class="big ok" id="best">1.0274955</div>
     <div class="kv"><span>显示口径（4 位）</span><b>1.0275</b></div>
-    <div class="kv"><span>最好签档位</span><b>l2=3013 · l5=13065</b></div>
+    <div class="kv"><span>最好签档位</span><b>l2=3013 · l5=13061</b></div>
   </div>
   <div class="card"><h2>目标 1.0282</h2>
-    <div class="kv"><span>所需缺口</span><b class="warn">+0.000731</b></div>
+    <div class="kv"><span>所需缺口</span><b class="warn">+0.000705</b></div>
     <div class="kv"><span>等价于任一单项</span><b>约 -0.9%</b></div>
     <div class="kv"><span>现状</span><b class="bad">六题全部饱和</b></div>
   </div>
@@ -90,7 +90,7 @@ padding:5px 12px;font-size:12.5px;text-decoration:none;color:var(--ink)}
 <div class="card">
   <div class="row">
     <div><label class="dim">l2 目标值（如 3013）</label><input id="calc_l2" type="number" step="1" value="3013"></div>
-    <div><label class="dim">l5 目标值（如 13065）</label><input id="calc_l5" type="number" step="1" value="13065"></div>
+    <div><label class="dim">l5 目标值（如 13061）</label><input id="calc_l5" type="number" step="1" value="13061"></div>
     <div style="display:flex;align-items:flex-end"><button class="btn" onclick="calcScore()">计算总分</button></div>
   </div>
   <div class="kv"><span>总分 = (5.0320968329 + (3652/l2 + 13762/l5)/2) / 6</span><b id="calc_out" class="big">—</b></div>
@@ -125,7 +125,7 @@ padding:5px 12px;font-size:12.5px;text-decoration:none;color:var(--ink)}
 </div>
 <script>
 const PROBS = [
- ["nagy2015","VRPDDP 可分割送取","1.1312 (l2 3013 / l5 13065)","饱和（盆地极限 3013/3009；1.6 万种子、LKH-3、CP-SAT、对偶 LNS 全否证）"],
+ ["nagy2015","VRPDDP 可分割送取","1.1329 (l2 3013 / l5 13061)","饱和（盆地极限 3013/3009；1.6 万种子、LKH-3、CP-SAT、对偶 LNS 全否证）"],
  ["cordeau2006","DARP 拨召","1.0459 (l1) / 1.0147 (l2)","large_2 证毕最优 324.78（LAEB 40s OPTIMAL，三栈同解）；l1 界 474.76 但 60s 不可兑现"],
  ["barnhart2000","ODIMCF 不可拆分多商品流","1.0000 (4951=ref)","饱和（LP 4771；HiGHS 5 种子/300s/并行全 4951 恒定）"],
  ["fischetti1998","OP 有奖定向（最大化）","1.0000 (9528/20169=ref)","饱和（跨种子/时间/求解器栈吸引子；pyvrp-PCP 6505 更差）"],
